@@ -16,9 +16,3 @@ Choose directory where to install nSKM
 ## Create nSKM principal Key
 ## Apache Configuration
 ## Test configuration
-
-# nSKM configuration
-## Default configuration
-
-## Synchronization configuration
-

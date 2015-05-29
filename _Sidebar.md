@@ -1,3 +1,3 @@
-[Home](Home)
-[Installation](Installation)
-[Configuration](Configuration)
+* [Home](Home)
+* [Installation](Installation)
+* [Configuration](Configuration)

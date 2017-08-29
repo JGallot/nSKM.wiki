@@ -1,5 +1,5 @@
 * [Home](Home)
 * [News](News)
 * [Installation](Installation)
-* [Installation_Debian_Stretch](Installation on Debian Stretch)
+* [Installation_debian_stretch](Installation on Debian Stretch)
 * [Configuration](Configuration)

@@ -66,9 +66,11 @@ Specify the unix account which will be allowed to update sshKeys on server :
 
 ### Configuring mail
 Specify if you want to recive mail when deploying keys : 
-$SKM_SEND_MAIL = 1; //0 to disable
+
+`$SKM_SEND_MAIL = 1; //0 to disable`
 
 Specify destination of mail : 
-$admin_email = "youremail@yourdomain.com";
+
+`$admin_email = "youremail@yourdomain.com";`
 
 ### Host synchronisation Configuration 

@@ -49,6 +49,68 @@ Activate the configuration :
 `a2enconf nskm`
 `systemctl reload apache2`
 
+##Create protection key
+
+In order for the LAMP server to be able to push ssh keys to all servers, its public key needs to be uploaded on all 'client' servers.
+
+In order to do that : 
+* Add the LAMP public key (/var/www/.ssh/id_rsa.pub for www-data apache user on Debian) to the root /root/.ssh/authorized_keys2 file of the 'client' server.
+
+That there is a HUGE security risk in doing that.
+If somebody gets access on the LAMP server, it gets access to all servers. Therefore, the private key of the LAMP user needs to be encrypted.
+Pgp is used to encrypt the /var/www/.ssh/id_rsa.pub/id_rsa file.
+
+
+Become www-data user : 
+`su - www-data -s /bin/sh`
+
+Create SSH Keys for LAMP server : 
+`ssh-keygen -t rsa -b 4096 -C "apache-skm@mydomain.net"`
+
+Enter file in which to save the key  : /var/www/.ssh/id_rsa 
+Don't put passphrases
+
+`exit`
+
+For better entropy, we will use rnpg : 
+`apt-get install rng-tools`
+`rngd -r /dev/urandom`
+
+Create a new gpg key for www-data user : 
+
+`gpg --homedir /var/www --gen-key`
+
+Give Apache-skm as Real Name
+Give email address like apache-skm@mydomain.com
+Confirm by pressing O (Okay)
+Give passphrase twice (not simple and keep in mind, and Don't loose the password)
+
+`chown www-data /var/www/.ssh /var/www/.gnupg`
+
+Encrypt SSH private Key with Gpg key 
+gpg --homedir /var/www -r Apache-skm --encrypt /var/www/.ssh/id_rsa  
+
+The file /var/www/.ssh/id_rsa.gpg is generated
+
+Delete the SSH private Key file : 
+`rm /var/www/.ssh/id_rsa`
+
+Correct access mod : 
+chown www-data /var/www/.ssh/id_rsa.gpg
+chmod 600 /var/www/.ssh/id_rsa
+
+Insert in mYSQL table the password which was used to crypt SSH private key : 
+INSERT INTO security(`password`) values (MD5('mypassword'));
+
+Once it is encrypted, you need to update the security table of skm in the database.
+Generate password_md5_format : 
+echo "mygpgpassword" | md5sum
+
+On MySQL : 
+mysql -h MYHOST -umysql_admin -pmysql_admin_password -P MARIADB_PORT nskm -e "INSERT INTO security(`password`) values ('password_md5_format');"
+
+you can also use phpmyadmin to add this value 
+
 ##Create configuration File 
 `cd /var/www/nskm/`
 `cp config.inc.php.sample config.inc.php`
@@ -74,3 +136,5 @@ Specify destination of mail :
 `$admin_email = "youremail@yourdomain.com";`
 
 ### Host synchronisation Configuration 
+
+
